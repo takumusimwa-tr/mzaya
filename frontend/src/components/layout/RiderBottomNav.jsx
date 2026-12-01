@@ -7,7 +7,7 @@ const tabs = [
 
 export default function RiderBottomNav() {
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-100 flex z-50"
+    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[960px] bg-white border-t border-gray-100 flex z-50"
       style={{ boxShadow: '0 -1px 12px rgba(0,0,0,0.06)' }}>
       {tabs.map(({ to, label, icon: Icon }) => (
         <NavLink key={to} to={to} end
@@ -15,7 +15,7 @@ export default function RiderBottomNav() {
             `flex-1 flex flex-col items-center py-3 gap-1 text-xs font-semibold transition-colors
              ${isActive ? '' : 'text-gray-400'}`
           }
-          style={({ isActive }) => (isActive ? { color: '#00A651' } : undefined)}
+          style={({ isActive }) => (isActive ? { color: '#136B57' } : undefined)}
         >
           <Icon />
           <span>{label}</span>

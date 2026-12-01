@@ -1,4 +1,5 @@
 'use strict';
+require('./legacyDatabaseFixtureGuard');
 // Real createOrder() competing dispatch transactions. Isolated local DB only.
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');

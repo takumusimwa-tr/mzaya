@@ -93,7 +93,7 @@ export default function VendorSideRail() {
 
   return (
     <aside
-      className="flex h-screen w-[92px] shrink-0 flex-col border-r bg-white px-3 py-5 lg:w-[248px] lg:px-4"
+      className="flex h-screen w-[56px] shrink-0 flex-col border-r bg-white px-1 py-3 sm:w-[76px] sm:px-2 lg:w-[248px] lg:px-4 lg:py-5"
       style={{ borderColor: 'var(--mzaya-border)' }}
     >
       <div className="flex items-center justify-center gap-3 px-1 lg:justify-start">
@@ -144,13 +144,14 @@ export default function VendorSideRail() {
         </div>
       )}
 
-      <nav className="mt-6 flex flex-1 flex-col gap-1.5" aria-label="Vendor console">
+      <nav className="mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto" aria-label="Vendor console">
         {TABS.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
-            className="group flex min-h-14 items-center justify-center gap-3 rounded-[16px] px-3 text-[11px] font-semibold outline-none transition lg:justify-start lg:text-[12px] focus-visible:[box-shadow:var(--mzaya-focus-ring)]"
+            aria-label={label}
+            className="group flex min-h-12 items-center justify-center gap-3 rounded-[16px] px-1 lg:px-3 text-[11px] font-semibold outline-none transition lg:justify-start lg:text-[12px] focus-visible:[box-shadow:var(--mzaya-focus-ring)]"
             style={({ isActive }) => ({
               background: isActive ? 'var(--mzaya-green-50)' : 'transparent',
               color: isActive

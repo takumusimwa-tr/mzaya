@@ -217,10 +217,11 @@ function AppShell() {
     )
   }
 
-  // Widen discovery only; other customer routes retain their validated shell.
-  const wideDiscovery = token && role === 'customer' && location.pathname === '/home'
+  // Shared responsive content widths for authenticated routes. Auth screens remain compact.
+  const customerBrowse = role === 'customer' && (location.pathname === '/home' || location.pathname.startsWith('/vendor/'))
+  const shellWidth = token && customerBrowse ? 'max-w-[1280px]' : token && ['customer', 'rider'].includes(role) ? 'max-w-[960px]' : 'max-w-md'
   return (
-    <div className={`min-h-screen bg-gray-50 mx-auto w-full ${wideDiscovery ? 'max-w-[1280px]' : 'max-w-md'}`}>
+    <div className={`min-h-screen bg-[var(--mzaya-background)] mx-auto w-full ${shellWidth}`}>
       <Suspense fallback={<LoadingScreen message="Loading..." />}>
         <Routes>
           <Route path="/welcome"  element={<GuestRoute><OnboardingPage /></GuestRoute>} />

@@ -1,0 +1,5 @@
+# December Experience 02
+
+Applies over Experience 01. No database changes. Directional promotion entry, touch swipe, reduced-motion fallback and live product suggestions across food, grocery and hardware. Store-name suggestions use the currently loaded category's brands. Selecting a product suggestion switches category; Enter searches the first matching category when suggestions are available, otherwise the current category. Debounce 300 ms, minimum two characters, eight suggestions. Existing browse API is unpaginated; this is not a scalable autocomplete index. Touch behavior requires physical-device validation. Existing commercial discovery tests expanded, test count remains 21.
+
+Stop demo and normal servers. Run installer dry run then -Apply. Frontend lint/build. Backend read-only integration preflight. Set BROWSER_TEST_RESET_CONFIRM=RESET_MZAYA_INTEGRATION_TEST only for targeted commercialDiscovery.spec.js, clear in finally. Run full suite sequentially after targeted success. No reseeding.

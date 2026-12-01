@@ -208,8 +208,8 @@ export default function VendorOrders() {
         </div>
       </header>
 
-      <div className="flex-1 flex min-h-0">
-        <aside className="w-[340px] xl:w-[390px] shrink-0 border-r overflow-y-auto p-3 sm:p-4" style={{ borderColor: 'var(--mzaya-border)', background: 'var(--mzaya-background)' }} aria-label="Order list">
+      <div className="flex-1 flex min-h-0 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+        <aside className="w-full lg:w-[340px] xl:w-[390px] shrink-0 border-b lg:border-b-0 lg:border-r lg:overflow-y-auto p-3 sm:p-4" style={{ borderColor: 'var(--mzaya-border)', background: 'var(--mzaya-background)' }} aria-label="Order list">
           {list.length === 0 ? (
             <VendorEmptyState
               icon={PackageOpen}
@@ -231,7 +231,7 @@ export default function VendorOrders() {
           )}
         </aside>
 
-        <section className="flex-1 min-w-0 overflow-y-auto bg-white" aria-label="Selected order details">
+        <section className="flex-1 min-w-0 lg:overflow-y-auto bg-white" aria-label="Selected order details">
           {selected ? (
             <OrderDetailPane order={selected}
               onChat={() => setChatOrderId(selected.id)}

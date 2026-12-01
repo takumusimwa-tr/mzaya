@@ -28,54 +28,15 @@ const { logger } = require('./utils/logger');
 const { startCurrencySyncJob } = require('./jobs/currencySync.job');
 const { startScheduledReleaseJob } = require('./jobs/scheduledRelease.job');
 const { startFinanceRuntime } = require('./runtime/financeRuntime');
-const {
-  isProduction,
-  isDevelopment,
-  name: runtimeEnvironment,
-} = require('./config/runtimeEnv');
+const { name: runtimeEnvironment } = require('./config/runtimeEnv');
 const { verifyRateLimitStore, closeRateLimitStore } = require('./middleware/rateLimit.middleware');
 
 async function boot() {
   await connectDB();
-  // Schema sync.
-  //
-  // In development, `alter: true` conveniently adds new columns/tables as the
-  // models evolve. In PRODUCTION this is dangerous: it inspects and mutates the
-  // live schema on every restart, and on a table with real data it can lock,
-  // hang, or drop a column it believes is stale. A routine redeploy would become
-  // an unintended migration.
-  //
-  // So: alter in dev, never in production. Production schema changes go through
-  // explicit, reviewed migrations.
-  const isProd = isProduction;
-
-  // Schema.
-  //
-  // Development: sync({ alter }) conveniently reshapes the schema as models
-  // evolve.
-  //
-  // Production: NOTHING. Not even sync({ alter: false }) — that still creates
-  // missing tables, which makes the live schema a function of whatever model code
-  // happened to deploy, rather than a reviewed, ordered, reversible migration
-  // history. A schema you cannot reproduce or roll back is a schema you cannot
-  // trust. Production schema changes run through backend/migrations, applied
-  // deliberately before the new code starts.
-  if (isProd) {
-    logger.info('schema_sync_skipped', { reason: 'production uses migrations' });
-  } else if (isDevelopment) {
-    await sequelize.sync({ alter: true });
-    logger.info('models_synced', { alter: true, environment: runtimeEnvironment });
-  } else {
-    // The staging database has now been bootstrapped. Sequelize sync() still
-    // reconciles model indexes even without `alter`, which can collide with
-    // PostgreSQL's 63-byte identifier truncation (as seen on the finance journal
-    // batch composite index). Do not mutate or reconcile deployed schemas at boot.
-    // From this point forward staging schema changes are explicit migrations too.
-    logger.info('schema_sync_skipped', {
-      reason: 'staging schema is baselined; deployed schemas use migrations',
-      environment: runtimeEnvironment,
-    });
-  }
+  // Every persistent environment uses explicit, reviewed migrations. The
+  // disposable integration harness owns its own separately guarded schema reset.
+  logger.info('schema_sync_skipped', { environment: runtimeEnvironment,
+    reason: 'persistent databases use reviewed migrations' });
 
   await verifyRateLimitStore();
 

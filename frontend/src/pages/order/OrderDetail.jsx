@@ -18,7 +18,7 @@ import illoConfirmed from '../../assets/brand/illustrations/status/mzaya-order-c
 import illoCompleted from '../../assets/brand/illustrations/status/mzaya-order-completed.svg'
 
 const T = {
-  green: '#086C55', greenDeep: '#052A25', greenTint: '#E7F3EE',
+  green: '#136B57', greenDeep: '#052A25', greenTint: '#E2EFE9',
   ink: '#16191A', ink2: '#5F6B66', ink3: '#8C9692', line: '#ECEFED', fill: '#F4F6F5',
   red: '#C0392B', amber: '#9A6200', amberTint: '#FFF6E6',
 }
@@ -462,7 +462,7 @@ function RateOrder({ order, onRated }) {
         <>
           <textarea value={review} onChange={(e) => setReview(e.target.value)} rows={2} maxLength={1000}
             placeholder="Anything to add? (optional)" aria-label="Review"
-            className="mt-3 w-full resize-none rounded-xl border px-4 py-3 text-[15px] outline-none focus:border-[#00A651]" style={{ borderColor: T.line }} />
+            className="mt-3 w-full resize-none rounded-xl border px-4 py-3 text-[15px] outline-none focus:border-[#136B57]" style={{ borderColor: T.line }} />
           {rate.isError && <p className="mt-1 text-[13px]" style={{ color: T.red }}>{rate.error?.response?.data?.error || 'Could not save your rating.'}</p>}
           <button type="button" onClick={() => rate.mutate()} disabled={rate.isPending}
             className="mt-3 h-12 w-full rounded-full text-[15px] font-bold text-white disabled:opacity-60" style={{ background: T.green }}>

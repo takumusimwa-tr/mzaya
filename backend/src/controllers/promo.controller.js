@@ -19,7 +19,7 @@ async function validateCode(req, res) {
     // not a server fault (500).
     let q;
     try {
-      q = quoteOrder({ category_type, detail });
+      q = await quoteOrder({ category_type, detail });
     } catch (quoteErr) {
       return res.status(400).json({ error: quoteErr.message });
     }

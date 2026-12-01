@@ -160,7 +160,7 @@ export default function RiderHome() {
               disabled={toggleOnline.isPending}
               className="flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-sm transition-all active:scale-95"
               style={online
-                ? { background: '#00A651', color: '#fff', boxShadow: '0 0 20px #00A65140' }
+                ? { background: '#136B57', color: '#fff', boxShadow: '0 0 20px #136B5740' }
                 : { background: '#1E293B', color: '#64748B', border: '1.5px solid #334155' }
               }>
               <span className={`w-2 h-2 rounded-full ${online ? 'bg-white animate-pulse' : 'bg-slate-600'}`} />
@@ -249,12 +249,12 @@ export default function RiderHome() {
         {online && (
           <button onClick={() => navigate('/rider/negotiate')}
             className="w-full mb-4 p-4 rounded-2xl flex items-center justify-between active:scale-98 transition-transform"
-            style={{ background: '#EDFAF3', border: '1px solid #BBF7D0' }}>
+            style={{ background: '#F1F7F4', border: '1px solid #C4DFD3' }}>
             <div className="text-left">
-              <p className="font-bold text-sm" style={{ color: '#00A651' }}><Icon name="negotiate" size={15} className="inline" /> Name-your-fare jobs</p>
+              <p className="font-bold text-sm" style={{ color: '#136B57' }}><Icon name="negotiate" size={15} className="inline" /> Name-your-fare jobs</p>
               <p className="text-xs mt-0.5" style={{ color: '#15803D' }}>Bargain on materials & errands</p>
             </div>
-            <span style={{ color: '#00A651' }}>→</span>
+            <span style={{ color: '#136B57' }}>→</span>
           </button>
         )}
 

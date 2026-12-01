@@ -78,7 +78,7 @@ export default function OnboardingPage() {
               className={`rounded-full transition-all ${
                 i === slide ? 'w-6 h-2' : 'w-2 h-2 bg-gray-200'
               }`}
-              style={i === slide ? { background: '#00A651' } : undefined}
+              style={i === slide ? { background: '#136B57' } : undefined}
             />
           ))}
         </div>
@@ -86,7 +86,7 @@ export default function OnboardingPage() {
         <button
           onClick={next}
           className="w-full py-4 rounded-2xl text-sm font-bold text-white active:scale-95 transition-all shadow-lg"
-          style={{ background: '#00A651' }}
+          style={{ background: '#136B57' }}
         >
           {slide < SLIDES.length - 1 ? 'Next' : 'Get started'}
         </button>
@@ -127,7 +127,7 @@ function RoleSelection({ navigate }) {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       {/* Header */}
-      <div className="px-6 pt-16 pb-10 flex flex-col items-center" style={{ background: '#00A651' }}>
+      <div className="px-6 pt-16 pb-10 flex flex-col items-center" style={{ background: '#136B57' }}>
         <MzayaLockup iconSize={56} stacked tagline onDark />
         <p className="text-white/75 text-sm mt-2">Zimbabwe's delivery platform</p>
       </div>

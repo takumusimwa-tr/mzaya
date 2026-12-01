@@ -17,7 +17,8 @@ const {
 } = require('../services/payment.service');
 const { sequelize } = require('../config/db');
 const { Order, PaymentAttempt, PaymentEvent } = require('../models/associations');
-const { PAYMENT_STATUS } = require('../config/constants');
+const { PAYMENT_STATUS, PAYMENT_METHOD } = require('../config/constants');
+const { paymentReplay } = require('../services/paymentInitiationReplay.service');
 const { logger } = require('../utils/logger');
 const {
   emitPaymentCaptured,
@@ -73,15 +74,19 @@ async function initiateOrderPayment(req, res) {
     const { id } = req.params;
     const { payment_method, currency, payment_phone, idempotency_key } = req.body;
 
-    const order = await Order.findByPk(id);
+    let order = await Order.findByPk(id);
     if (!order) return res.status(404).json({ error: 'Order not found' });
     if (order.customer_id !== req.user.id) return res.status(403).json({ error: 'Access denied' });
     if (order.payment_status === PAYMENT_STATUS.SUCCESS) {
       return res.status(400).json({ error: 'Order already paid' });
     }
 
-    const method = (payment_method || order.payment_method || '').toLowerCase();
-    if (!method) return res.status(400).json({ error: 'payment_method is required' });
+    const method = String(payment_method || order.payment_method || '').toLowerCase();
+    if (!Object.values(PAYMENT_METHOD).includes(method)) return res.status(400).json({ error: 'Unsupported payment method' });
+    const requestedCurrency = String(currency || 'USD').toUpperCase();
+    // The provider adapter currently sends the USD order total. Never label it as ZiG.
+    if (requestedCurrency !== 'USD') return res.status(400).json({ error: 'Only USD payment initiation is currently supported' });
+    if (idempotency_key != null && (typeof idempotency_key !== 'string' || !idempotency_key.trim() || idempotency_key.length > 255)) return res.status(400).json({ error: 'Invalid idempotency key' });
 
     // ── The phone fix ────────────────────────────────────────────────────────
     // Mobile money goes to the number the customer TYPED, not their profile
@@ -102,50 +107,42 @@ async function initiateOrderPayment(req, res) {
     // retry, or an offline replay can only ever produce one USSD prompt.
     const key = idempotency_key || `${order.id}:${method}:${phone || 'redirect'}`;
 
-    const existing = await PaymentAttempt.findOne({ where: { idempotency_key: key } });
-    if (existing && existing.status === 'success') {
-      return res.status(400).json({ error: 'Order already paid' });
-    }
-    if (existing && existing.status === 'pending') {
-      logger.info('payment_initiate_idempotent_hit', { orderId: order.id, attemptId: existing.id });
-      return res.status(200).json({
-        message:     'Payment already initiated',
-        reference:   existing.provider_reference,
-        redirectUrl: existing.redirect_url,
-        pollUrl:     existing.poll_url,
-        status:      PAYMENT_STATUS.PENDING,
-        attemptId:   existing.id,
-        sentTo:      maskPhone(existing.payment_phone),
-        mock:        MOCK,
-      });
-    }
+    const intent = { orderId: order.id, method, phone, currency: requestedCurrency };
+    const sendReplay = (existing) => {
+      const replay = paymentReplay(existing, intent, MOCK);
+      return res.status(replay.status).json(replay.body);
+    };
 
-    // Reserve the attempt BEFORE calling the provider. If two requests race, the
-    // unique constraint means exactly one wins — one provider call, one prompt.
+    // Serialize reservations per order across processes. Do not hold a database
+    // transaction open during a network call. A unique-key conflict on another
+    // order is translated without disclosing that order's provider identifiers.
     let attempt;
     try {
-      attempt = await PaymentAttempt.create({
-        order_id:        order.id,
-        idempotency_key: key,
-        amount_usd:      order.total_usd,
-        currency:        currency || 'USD',
-        method,
-        payment_phone:   phone,
-        provider:        'paynow',
-        status:          'pending',
+      const reserved = await sequelize.transaction(async (tx) => {
+        const lockedOrder = await Order.findByPk(id, { transaction: tx, lock: tx.LOCK.UPDATE });
+        if (!lockedOrder || lockedOrder.customer_id !== req.user.id) return { error: 'Access denied', status: 403 };
+        if (lockedOrder.payment_status === PAYMENT_STATUS.SUCCESS) return { error: 'Order already paid', status: 400 };
+        if (lockedOrder.status === 'cancelled' || lockedOrder.payment_status === PAYMENT_STATUS.REFUNDED) return { error: 'Order is not payable', status: 409 };
+        const existing = await PaymentAttempt.findOne({ where: { idempotency_key: key }, transaction: tx });
+        if (existing) return { existing };
+        // Until per-attempt provider references and ambiguity recovery are
+        // certified, never initiate another provider charge for the same order.
+        const previous = await PaymentAttempt.findOne({ where: { order_id: lockedOrder.id }, transaction: tx });
+        if (previous) return { error: 'A previous payment attempt requires reconciliation before another payment', status: 409 };
+        const created = await PaymentAttempt.create({
+          order_id: lockedOrder.id, idempotency_key: key, amount_usd: lockedOrder.total_usd,
+          currency: requestedCurrency, method, payment_phone: phone, provider: 'paynow', status: 'pending',
+        }, { transaction: tx });
+        return { attempt: created, order: lockedOrder };
       });
+      if (reserved.error) return res.status(reserved.status).json({ error: reserved.error });
+      if (reserved.existing) return sendReplay(reserved.existing);
+      attempt = reserved.attempt;
+      order = reserved.order;
     } catch (err) {
       if (err.name === 'SequelizeUniqueConstraintError') {
         const winner = await PaymentAttempt.findOne({ where: { idempotency_key: key } });
-        return res.status(200).json({
-          message:     'Payment already initiated',
-          reference:   winner?.provider_reference,
-          pollUrl:     winner?.poll_url,
-          redirectUrl: winner?.redirect_url,
-          status:      PAYMENT_STATUS.PENDING,
-          attemptId:   winner?.id,
-          mock:        MOCK,
-        });
+        return sendReplay(winner);
       }
       throw err;
     }
@@ -158,13 +155,15 @@ async function initiateOrderPayment(req, res) {
         amount:   order.total_usd,
         phone,                        // the number they actually entered
         method,
-        currency: currency || 'USD',
+        currency: requestedCurrency,
         email:    req.user.email,
       });
     } catch (err) {
-      await attempt.update({ status: 'failed', resolved_at: new Date() });
-      logger.error('payment_initiate_failed', { orderId: order.id, error: err.message });
-      return res.status(502).json({ error: 'Could not reach the payment provider. Please try again.' });
+      // A network error is not proof of rejection. Keep the reservation pending
+      // for reconciliation; a second charge must not be started blindly.
+      await attempt.update({ finance_metadata: { ...(attempt.finance_metadata || {}), initiation_state: 'uncertain' } });
+      logger.error('payment_initiate_uncertain', { orderId: order.id, error: err.message });
+      return res.status(502).json({ error: 'Could not confirm payment initiation. Check the order or contact support before retrying.' });
     }
 
     await attempt.update({
@@ -179,7 +178,7 @@ async function initiateOrderPayment(req, res) {
       payment_method:    method,
       payment_reference: result.reference,
       payment_poll_url:  result.pollUrl || null,
-      currency_paid:     currency || 'USD',
+      currency_paid:     requestedCurrency,
     });
 
     logger.info('payment_initiated', {

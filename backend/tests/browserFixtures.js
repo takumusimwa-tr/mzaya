@@ -1,4 +1,8 @@
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
+const { sequelize, models } = require('./setup');
+const AdCampaign = require('../src/models/adCampaignModel');
+const { seedCommercialCatalog } = require('./commercialCatalog');
 const { makeCity, makeUser, makeVendor, makeMenuItem, makeRider } = require('./setup');
 
 async function seedWorld() {
@@ -24,7 +28,11 @@ async function seedBrowserFixtures() {
   const paymentRecovery = await seedWorld();
   const deliveryRecovery = await seedWorld();
   const authRecovery = await seedWorld();
+  const responsive = {};
+  for (const size of ['mobile', 'tablet', 'desktop']) responsive[size] = await seedWorld();
+  const commercial = await seedCommercialCatalog({ sequelize, models, AdCampaign, passwordHash: await bcrypt.hash('test1234', 10), profileName: 'small', assetBase: 'http://127.0.0.1:5177/tests/fixtures/catalog' });
+  commercial.accounts = Object.fromEntries(Object.entries(commercial.accounts).map(([role, account]) => [role, { ...account, password: 'test1234' }]));
   const expiredToken = jwt.sign({ id: authRecovery.accounts.customer.id, role: 'customer', phone: authRecovery.accounts.customer.phone }, process.env.JWT_SECRET, { expiresIn: -60 });
-  return { ...delivery, checkout, resilience, paymentRecovery, deliveryRecovery, authRecovery: { ...authRecovery, expiredToken } };
+  return { ...delivery, checkout, resilience, paymentRecovery, deliveryRecovery, responsive, commercial, authRecovery: { ...authRecovery, expiredToken } };
 }
 module.exports = { seedBrowserFixtures };

@@ -8,10 +8,9 @@ const path = require('path');
 // URL from .env — and the suite would start dropping and recreating your real
 // development tables. dotenv defaults to not overriding, but saying so explicitly
 // is worth the one line, because getting it wrong destroys data.
-require('dotenv').config({
-  path: path.resolve(__dirname, '../.env'),
-  override: false,
-});
+if (process.env.NODE_ENV !== 'test') {
+  require('dotenv').config({ path: path.resolve(__dirname, '../.env'), override: false });
+}
 
 // Validate configuration before anything else reads it. A misconfigured app
 // should fail loudly at boot, not silently at 2am on the first request that
@@ -147,7 +146,7 @@ app.use('/api/auth/register', authLimiter);
 app.use('/api', apiLimiter);
 
 // Serve uploaded images statically
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+app.use('/uploads', express.static(require('./controllers/imageUpload.controller').UPLOAD_DIR));
 
 app.use('/api/auth',      authRoutes);
 // Writes get a tighter budget than reads — order spam, offer spam, message spam.

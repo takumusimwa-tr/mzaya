@@ -15,9 +15,9 @@ import { useFavoriteIds } from '../../hooks/useFavorites'
 import emptyProducts from '../../assets/brand/illustrations/empty-states/mzaya-empty-products.svg'
 
 const T = {
-  green: '#086C55',
+  green: '#136B57',
   greenDeep: '#052A25',
-  greenTint: '#E7F3EE',
+  greenTint: '#E2EFE9',
   ink: '#16191A',
   ink2: '#5F6B66',
   ink3: '#8C9692',
@@ -199,7 +199,7 @@ export default function VendorPage() {
         </p>
       ) : null}
       {/* ── Cover with floating controls ─────────────────────────────────── */}
-      <div className="relative h-[200px] overflow-hidden" style={{ background: `linear-gradient(135deg, ${T.greenDeep}, #086C55)` }}>
+      <div className="relative h-[140px] overflow-hidden md:mx-6 md:mt-4 md:h-[180px] md:rounded-2xl" style={{ background: `linear-gradient(135deg, ${T.greenDeep}, #136B57)` }}>
         {vendor.cover_url ? (
           <img src={imageUrl(vendor.cover_url, 900)} alt="" className="h-full w-full object-cover" />
         ) : (
@@ -220,7 +220,7 @@ export default function VendorPage() {
       </div>
 
       {/* ── Store identity ───────────────────────────────────────────────── */}
-      <section className="relative px-4">
+      <section className="relative px-4 md:px-10">
         <div className="-mt-9 mb-3 h-[72px] w-[72px] overflow-hidden rounded-2xl bg-white p-1 shadow-[0_6px_18px_rgba(0,0,0,0.12)]">
           {vendor.logo_url ? (
             <img src={imageUrl(vendor.logo_url, 200)} alt="" className="h-full w-full rounded-xl object-cover" />
@@ -286,7 +286,7 @@ export default function VendorPage() {
       </div>
 
       {/* ── Menu ─────────────────────────────────────────────────────────── */}
-      <div className="px-4">
+      <div className="px-4 md:px-10">
         {menuSearch && (
           <div className="flex items-center justify-between pt-4">
             <p className="text-[14px]" style={{ color: T.ink2 }}>Results for <span className="font-bold" style={{ color: T.ink }}>&ldquo;{menuSearch}&rdquo;</span></p>
@@ -313,7 +313,7 @@ export default function VendorPage() {
         ) : sections.map(([name, items]) => (
           <section key={name} data-section={name} ref={(el) => { sectionRefs.current[name] = el }} className="pt-6">
             <h2 className="mb-1 text-[20px] font-extrabold tracking-[-0.02em]">{name}</h2>
-            <ul>
+            <ul className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
               {items.map((item) => (
                 <MenuRow key={item.id} item={item} category={vendor.category} open={open} count={inCart(item.id)}
                   onOpen={() => setActiveItem(item)} onQuickAdd={() => quickAdd(item)} />
@@ -334,14 +334,14 @@ export default function VendorPage() {
       {cartCount > 0 && (
         <div className="fixed inset-x-0 z-40 px-4" style={{ bottom: 'calc(16px + env(safe-area-inset-bottom))' }}>
           <button type="button" onClick={() => navigate('/cart')}
-            className="mx-auto flex h-14 w-full max-w-md items-center gap-3 rounded-full px-5 text-white shadow-[0_10px_28px_rgba(5,42,37,0.28)] transition-transform active:scale-[0.99]"
+            className="mx-auto flex h-14 w-full max-w-xl items-center gap-3 rounded-full px-5 text-white shadow-[0_10px_28px_rgba(5,42,37,0.28)] transition-transform active:scale-[0.99]"
             style={{ background: T.green }}>
             <ShoppingBag size={20} strokeWidth={2.2} />
-            <span className="flex-1 text-left leading-tight">
+            <span className="min-w-0 flex-1 text-left leading-tight">
               <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-white/80">View cart · {cartCount}</span>
               <span className="block truncate text-[15px] font-bold">{cart.vendorName || vendor.name}</span>
             </span>
-            <span className="text-[15px] font-bold"><Money usd={cart.totalPrice()} /></span>
+            <span className="shrink-0 whitespace-nowrap text-[15px] font-bold"><Money usd={cart.totalPrice()} inverse /></span>
           </button>
         </div>
       )}
@@ -383,7 +383,7 @@ function InfoTile({ title, sub, tone, icon }) {
 
 function MenuRow({ item, category, open, count, onOpen, onQuickAdd }) {
   return (
-    <li className="border-b last:border-b-0" style={{ borderColor: T.line }}>
+    <li className="min-w-0 border-b" style={{ borderColor: T.line }}>
       <div className="relative flex gap-3 py-4">
         <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left active:opacity-70">
           <span className="block text-[16px] font-bold leading-snug">{item.name}</span>

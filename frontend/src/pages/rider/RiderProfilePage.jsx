@@ -75,7 +75,7 @@ export default function RiderProfilePage() {
   return (
     <div className="h-screen bg-white flex flex-col">
       {/* Header */}
-      <div className="px-6 pt-16 pb-8" style={{ background: '#00A651' }}>
+      <div className="px-6 pt-16 pb-8" style={{ background: '#136B57' }}>
         <button onClick={() => navigate(-1)} className="bg-white/10 p-2 rounded-full mb-4 inline-block">
           <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -111,7 +111,7 @@ export default function RiderProfilePage() {
                 onClick={() => setVehicleType(v.value)}
                 className="flex items-center justify-between p-3 rounded-xl border text-left transition-all"
                 style={vehicleType === v.value
-                  ? { borderColor: '#00A651', background: '#EDFAF3' }
+                  ? { borderColor: '#136B57', background: '#F1F7F4' }
                   : { borderColor: '#E5E5E5' }
                 }
               >
@@ -138,7 +138,7 @@ export default function RiderProfilePage() {
                 onClick={() => setCityId(c.id)}
                 className="flex-1 py-3 rounded-xl border text-sm font-semibold transition-all"
                 style={cityId === c.id
-                  ? { borderColor: '#00A651', background: '#EDFAF3', color: '#00A651' }
+                  ? { borderColor: '#136B57', background: '#F1F7F4', color: '#136B57' }
                   : { borderColor: '#E5E5E5', color: '#444' }
                 }
               >
@@ -192,7 +192,7 @@ export default function RiderProfilePage() {
           onClick={handleSave}
           disabled={saveMut.isPending}
           className="w-full py-4 rounded-2xl text-white font-bold active:scale-98 transition-transform disabled:opacity-70"
-          style={{ background: '#00A651' }}
+          style={{ background: '#136B57' }}
         >
           {saveMut.isPending ? 'Saving…' : 'Save & continue'}
         </button>

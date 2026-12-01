@@ -2,6 +2,33 @@
 @import "./assets/brand/animations/mzaya-illustration-motion.css";
 @import "tailwindcss";
 
+/* Single brand green scale for legacy green/emerald utilities. */
+@theme inline {
+  --color-green-50: var(--mzaya-green-50);
+  --color-green-100: var(--mzaya-green-100);
+  --color-green-200: var(--mzaya-green-200);
+  --color-green-300: var(--mzaya-green-300);
+  --color-green-400: var(--mzaya-green-400);
+  --color-green-500: var(--mzaya-green-500);
+  --color-green-600: var(--mzaya-green-600);
+  --color-green-700: var(--mzaya-green-700);
+  --color-green-800: var(--mzaya-green-800);
+  --color-green-900: var(--mzaya-green-900);
+  --color-green-950: var(--mzaya-green-950);
+  --color-emerald-50: var(--mzaya-green-50);
+  --color-emerald-100: var(--mzaya-green-100);
+  --color-emerald-200: var(--mzaya-green-200);
+  --color-emerald-300: var(--mzaya-green-300);
+  --color-emerald-400: var(--mzaya-green-400);
+  --color-emerald-500: var(--mzaya-green-500);
+  --color-emerald-600: var(--mzaya-green-600);
+  --color-emerald-700: var(--mzaya-green-700);
+  --color-emerald-800: var(--mzaya-green-800);
+  --color-emerald-900: var(--mzaya-green-900);
+  --color-emerald-950: var(--mzaya-green-950);
+}
+
+
 :root {
   color-scheme: light;
   background: var(--mzaya-background);
@@ -138,4 +165,21 @@ svg {
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* Directional entry motion; keep the promotion controls stationary. */
+@keyframes mzaya-promotion-next {
+  from { transform: translateX(12%); opacity: .35; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes mzaya-promotion-previous {
+  from { transform: translateX(-12%); opacity: .35; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.mzaya-promotion-next { animation: mzaya-promotion-next 340ms cubic-bezier(.22,.75,.25,1) both; }
+.mzaya-promotion-previous { animation: mzaya-promotion-previous 340ms cubic-bezier(.22,.75,.25,1) both; }
+.mzaya-search-field:focus-within { box-shadow: var(--mzaya-focus-ring); }
+.mzaya-search-field input:focus-visible { outline: none; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mzaya-promotion-next, .mzaya-promotion-previous { animation: none; }
 }

@@ -1,0 +1,5 @@
+# December Experience 02.1 — Promotion autoplay
+
+Applies over Experience 02. Six-second one-shot timer restarts after navigation and after temporary pauses. Explicit pause/play, mouse hover, focus within, touch gesture, hidden document and reduced motion are respected. Single slide has no rotation controls. Existing campaign analytics and manual navigation remain unchanged. Automatic updates are not announced via the live region during rotation. The play control restores autoplay eligibility, but rotation waits until hover/focus leave the carousel. Manual pause lasts for the mounted component, not across reloads.
+
+Stop demo servers; run installer dry run then -Apply. Frontend lint/build. Backend read-only integration preflight. Run commercialDiscovery.spec.js with the existing guarded reset confirmation. Expected 5 targeted tests, 22 full suite. New browser test uses Playwright virtual time and checks pause/play, hover, focus, manual navigation and reduced motion. Hidden-tab and physical touch behavior need manual validation. No database changes or dependencies.

@@ -1,4 +1,5 @@
 'use strict';
+require('./legacyDatabaseFixtureGuard');
 // Disposable-local-PostgreSQL-only: real service delivery, outbox, economics and earnings.
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');

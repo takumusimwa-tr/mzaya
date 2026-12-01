@@ -19,9 +19,9 @@ export default function AdminHome() {
   const handleLogout = useSignOut()
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-10">
+    <div className="mx-auto min-h-screen max-w-[1440px] bg-[var(--mzaya-background)] pb-10">
       {/* Header */}
-      <div className="bg-gray-900 px-4 pt-12 pb-4">
+      <div className="bg-[var(--mzaya-green-950)] px-4 pt-6 pb-4 md:px-8">
         <div className="flex items-center justify-between mb-4">
           <div>
             <p className="text-gray-400 text-xs">Admin panel</p>
@@ -34,12 +34,12 @@ export default function AdminHome() {
         </div>
         <Link to="/admin/campaigns" className="mb-3 inline-block rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white">Advertising campaigns →</Link>
         {/* Tabs */}
-        <div className="flex gap-1 overflow-x-auto">
+        <div className="flex flex-wrap gap-2">
           {TABS.map((t) => (
             <button key={t} onClick={() => setTab(t)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all"
+              className="min-h-10 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all"
               style={tab === t
-                ? { background: '#00A651', color: '#fff' }
+                ? { background: '#136B57', color: '#fff' }
                 : { background: 'rgba(255,255,255,0.1)', color: '#9CA3AF' }
               }>
               {t}
@@ -48,7 +48,7 @@ export default function AdminHome() {
         </div>
       </div>
 
-      <div className="px-4 mt-4">
+      <div className="px-4 mt-4 md:px-8">
         {tab === 'Overview' && <Overview />}
         {tab === 'Vendors'  && <VendorsQueue />}
         {tab === 'Mzayas'   && <RidersQueue />}
@@ -72,7 +72,7 @@ function Overview() {
   if (isLoading) return <LoadingScreen message="Loading overview..." />
   const o = data || {}
   const cards = [
-    { label: 'Revenue today', value: `$${(o.revenue_today || 0).toFixed(2)}`, accent: '#00A651' },
+    { label: 'Revenue today', value: `$${(o.revenue_today || 0).toFixed(2)}`, accent: '#136B57' },
     { label: 'Orders today', value: o.orders_today || 0 },
     { label: 'Active orders', value: o.active_orders || 0 },
     { label: 'Customers', value: o.total_customers || 0 },
@@ -100,7 +100,7 @@ function Overview() {
         </div>
       </button>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {cards.map((c) => (
         <div key={c.label} className="bg-white rounded-2xl p-4 border border-gray-100">
           <p className="text-xs text-gray-400 mb-1">{c.label}</p>
@@ -151,7 +151,7 @@ function VendorsQueue() {
                 {!v.is_active ? (
                   <button onClick={() => approve.mutate(v.id)} disabled={approve.isPending}
                     className="flex-1 py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-50"
-                    style={{ background: '#00A651' }}>
+                    style={{ background: '#136B57' }}>
                     Approve
                   </button>
                 ) : (
@@ -202,7 +202,7 @@ function RidersQueue() {
               {!r.is_approved && (
                 <button onClick={() => approve.mutate(r.id)} disabled={approve.isPending}
                   className="w-full mt-3 py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-50"
-                  style={{ background: '#00A651' }}>
+                  style={{ background: '#136B57' }}>
                   Approve
                 </button>
               )}
@@ -258,7 +258,7 @@ function PromosManager() {
         <h2 className="font-bold text-gray-900">Promo codes</h2>
         <button onClick={() => setShowForm((s) => !s)}
           className="text-sm font-semibold text-white px-3 py-1.5 rounded-lg"
-          style={{ background: '#00A651' }}>
+          style={{ background: '#136B57' }}>
           {showForm ? 'Cancel' : '+ New code'}
         </button>
       </div>
@@ -287,7 +287,7 @@ function PromosManager() {
             className="px-3 py-2 rounded-lg border border-gray-200 text-sm" />
           <button onClick={submit} disabled={create.isPending}
             className="py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-50"
-            style={{ background: '#00A651' }}>
+            style={{ background: '#136B57' }}>
             {create.isPending ? 'Creating…' : 'Create code'}
           </button>
           {create.error && <p className="text-xs text-red-500">{create.error.response?.data?.error || 'Failed'}</p>}
@@ -351,7 +351,7 @@ function LiveOrders() {
           </div>
           <div className="text-right">
             <span className="text-xs font-semibold px-2 py-1 rounded-full capitalize"
-              style={{ background: '#EDFAF3', color: '#00A651' }}>
+              style={{ background: '#F1F7F4', color: '#136B57' }}>
               {o.status.replace('_', ' ')}
             </span>
             <p className="text-sm font-bold text-gray-900 mt-1">US${Number(o.total_usd).toFixed(2)}</p>
@@ -386,18 +386,18 @@ function MzayaAI() {
   return (
     <div className="flex flex-col gap-4">
       {/* Intro */}
-      <div className="rounded-2xl p-4" style={{ background: '#EDFAF3', border: '1px solid #BBF7D0' }}>
-        <p className="text-sm font-bold" style={{ color: '#00A651' }}><Icon name="ai" size={14} className="inline" /> Mzaya AI</p>
+      <div className="rounded-2xl p-4" style={{ background: '#F1F7F4', border: '1px solid #C4DFD3' }}>
+        <p className="text-sm font-bold" style={{ color: '#136B57' }}><Icon name="ai" size={14} className="inline" /> Mzaya AI</p>
         <p className="text-xs mt-1" style={{ color: '#15803D' }}>
           Live intelligence from the ML service: order anomaly detection, demand signals, and spending trends.
         </p>
       </div>
 
       {/* Model metrics */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="bg-white rounded-2xl p-4 border border-gray-100">
           <p className="text-xs text-gray-400 mb-1">Model status</p>
-          <p className="text-lg font-black" style={{ color: metrics?.modelLoaded ? '#00A651' : '#DC2626' }}>
+          <p className="text-lg font-black" style={{ color: metrics?.modelLoaded ? '#136B57' : '#DC2626' }}>
             {metrics?.modelLoaded ? 'Active' : 'Offline'}
           </p>
         </div>
@@ -407,7 +407,7 @@ function MzayaAI() {
         </div>
         <div className="bg-white rounded-2xl p-4 border border-gray-100">
           <p className="text-xs text-gray-400 mb-1">Anomaly rate</p>
-          <p className="text-lg font-black" style={{ color: anomalyRate > 0.1 ? '#DC2626' : '#00A651' }}>
+          <p className="text-lg font-black" style={{ color: anomalyRate > 0.1 ? '#DC2626' : '#136B57' }}>
             {(anomalyRate * 100).toFixed(1)}%
           </p>
         </div>
@@ -448,7 +448,7 @@ function MzayaAI() {
               const h = ((t.total_spend_usd || 0) / maxSpend) * 100
               return (
                 <div key={i} className="flex-1 flex flex-col items-center justify-end group relative">
-                  <div className="w-full rounded-t" style={{ height: `${Math.max(h, 4)}%`, background: '#00A651' }} />
+                  <div className="w-full rounded-t" style={{ height: `${Math.max(h, 4)}%`, background: '#136B57' }} />
                   <div className="absolute -top-7 opacity-0 group-hover:opacity-100 bg-gray-900 text-white text-xs px-2 py-1 rounded z-10">
                     ${(t.total_spend_usd || 0).toFixed(0)}
                   </div>
@@ -469,7 +469,7 @@ function FilterRow({ options, value, onChange }) {
       {options.map((o) => (
         <button key={o} onClick={() => onChange(o)}
           className="px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all"
-          style={value === o ? { background: '#00A651', color: '#fff' } : { background: '#F3F4F6', color: '#6B7280' }}>
+          style={value === o ? { background: '#136B57', color: '#fff' } : { background: '#F3F4F6', color: '#6B7280' }}>
           {o}
         </button>
       ))}
@@ -480,7 +480,7 @@ function FilterRow({ options, value, onChange }) {
 function StatusPill({ active, activeLabel = 'Active', inactiveLabel = 'Pending' }) {
   return (
     <span className="text-xs font-semibold px-2 py-1 rounded-full"
-      style={active ? { background: '#EDFAF3', color: '#00A651' } : { background: '#FEF3C7', color: '#B45309' }}>
+      style={active ? { background: '#F1F7F4', color: '#136B57' } : { background: '#FEF3C7', color: '#B45309' }}>
       {active ? activeLabel : inactiveLabel}
     </span>
   )

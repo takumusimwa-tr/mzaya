@@ -1,4 +1,5 @@
 'use strict';
+require('./legacyDatabaseFixtureGuard');
 // Isolated-development-database only. Creates orders with unique request IDs,
 // deletes only its own rows in finally. Does not alter catalog, promos or riders.
 const { test } = require('node:test');

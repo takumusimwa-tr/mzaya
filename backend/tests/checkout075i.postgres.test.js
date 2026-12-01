@@ -1,4 +1,5 @@
 'use strict';
+require('./legacyDatabaseFixtureGuard');
 // Explicitly opt-in: this suite uses two real PostgreSQL connections and rolls back writes.
 const test = require('node:test');
 const assert = require('node:assert/strict');

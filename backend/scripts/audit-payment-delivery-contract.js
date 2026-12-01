@@ -11,6 +11,8 @@ function inspect(files = {}) {
     return fs.readFileSync(path.join(root, relativePath), 'utf8');
   }
   const delivery = source('backend/src/services/order.service.js');
+  const completion = source('backend/src/services/deliveryCompletion.service.js');
+  const proof = source('backend/src/services/deliveryProof.service.js');
   const payment = source('backend/src/controllers/payment.controller.js');
   const provider = source('backend/src/services/payment.service.js');
   const customer = source('frontend/src/pages/order/OrderDetail.jsx');
@@ -21,14 +23,16 @@ function inspect(files = {}) {
   }
   // These are source-level tripwires, not substitutes for transactional tests.
   requirePattern('Delivery is guarded by proof', delivery, /newStatus\s*===\s*ORDER_STATUS\.DELIVERED[\s\S]{0,170}deliveryProofUrl/);
-  requirePattern('Delivery emits completion in transaction', delivery, /emitDeliveryCompleted\(\{\s*order,\s*deliveredAt:\s*order\.delivered_at,\s*transaction\s*\}\)/);
-  requirePattern('Delivery updates earnings in transaction', delivery, /total_earnings_usd:[\s\S]{0,250}\},\s*\{\s*transaction\s*\}/);
+  requirePattern('Legacy delivery delegates transaction effects', delivery, /applyDeliveryCompletionEffects\(\{\s*order,\s*transaction\s*\}\)/);
+  requirePattern('Structured proof delegates transaction effects', proof, /applyDeliveryCompletionEffects\(\{\s*order,\s*transaction\s*\}\)/);
+  requirePattern('Delivery emits completion in transaction', completion, /emitDeliveryCompleted\(\{\s*order,\s*deliveredAt:\s*order\.delivered_at,\s*transaction\s*\}\)/);
+  requirePattern('Delivery updates earnings in transaction', completion, /total_earnings_usd:[\s\S]{0,250}\},\s*\{\s*transaction\s*\}/);
   requirePattern('Payment success derived from attempts', payment, /PaymentAttempt\.count\(\{[\s\S]{0,180}status:\s*'success'/);
   requirePattern('Payment status recomputed from attempts', payment, /Order\.update\(\{\s*payment_status:\s*status\s*\}/);
   requirePattern('Provider mock forbidden in production', provider, /if\s*\(IS_PROD\s*&&\s*ALLOW_MOCK\)/);
   requirePattern('Customer unpaid state explicit', customer, /order\.payment_status\s*!==\s*'success'/);
   requirePattern('Customer displays outstanding delivered payment', customer, /unpaid\s*&&\s*delivered/);
-  findings.push({ name: 'No delivery-implies-payment assignment', passed: !/payment_status\s*:\s*(?:['"]success['"]|PAYMENT_STATUS\.SUCCESS)/.test(delivery) });
+  findings.push({ name: 'No delivery-implies-payment assignment', passed: !/payment_status\s*:\s*(?:['"]success['"]|PAYMENT_STATUS\.SUCCESS)/.test([delivery, proof, completion].join("\n")) });
   return findings;
 }
 function run() {

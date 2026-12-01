@@ -8,7 +8,7 @@ import Icon from './ui/Icon'
 // internal identifier (schema, routes, roles) — mixing the brand word into the
 // data model would read worse, not better.
 const ROLE_LABELS = { customer: 'Customer', rider: 'Mzaya', vendor: 'Store' }
-const ROLE_COLORS = { customer: '#00A651', rider: '#00A651', vendor: '#D97706' }
+const ROLE_COLORS = { customer: '#136B57', rider: '#136B57', vendor: '#D97706' }
 
 // Full-screen-ish chat sheet for one order. Any participant (customer/rider/
 // vendor) can open it. Includes click-to-call for the other parties.
@@ -67,7 +67,7 @@ export default function OrderChat({ orderId, onClose }) {
       <div className="relative flex flex-col bg-white w-full h-full
                       sm:h-[85vh] sm:max-h-[700px] sm:w-[440px] sm:rounded-2xl sm:overflow-hidden sm:shadow-2xl">
       {/* Header */}
-      <div className="px-4 pt-12 sm:pt-4 pb-3 border-b border-gray-100 flex items-center justify-between" style={{ background: '#00A651' }}>
+      <div className="px-4 pt-12 sm:pt-4 pb-3 border-b border-gray-100 flex items-center justify-between" style={{ background: '#136B57' }}>
         <div>
           <p className="text-white font-bold">Order chat</p>
           <p className="text-white/70 text-xs">Customer · Mzaya · Store</p>
@@ -116,7 +116,7 @@ export default function OrderChat({ orderId, onClose }) {
                   )}
                   <div className="px-3 py-2 rounded-2xl text-sm"
                     style={mine
-                      ? { background: '#00A651', color: '#fff', borderBottomRightRadius: 4 }
+                      ? { background: '#136B57', color: '#fff', borderBottomRightRadius: 4 }
                       : { background: '#F3F4F6', color: '#111827', borderBottomLeftRadius: 4 }
                     }>
                     {m.body}
@@ -145,7 +145,7 @@ export default function OrderChat({ orderId, onClose }) {
         />
         <button onClick={submit} disabled={!text.trim() || send.isPending}
           className="w-10 h-10 rounded-full text-white flex items-center justify-center disabled:opacity-40"
-          style={{ background: '#00A651' }}>
+          style={{ background: '#136B57' }}>
           <Icon name="send" size={18} />
         </button>
       </div>

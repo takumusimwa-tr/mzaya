@@ -105,7 +105,7 @@ export default function LocationPicker({
 
       {status === 'ok' && coords ? (
         <div className="flex items-center justify-between mt-1 mb-2 px-4 py-3 rounded-xl"
-          style={{ background: '#F0FDF4', border: '1px solid #BBF7D0' }}>
+          style={{ background: '#F0FDF4', border: '1px solid #C4DFD3' }}>
           <div className="flex items-center gap-2">
             <Icon name="location" size={16} />
             <span className="text-sm font-semibold" style={{ color: '#16A34A' }}>Location pinned</span>
@@ -122,7 +122,7 @@ export default function LocationPicker({
           <button type="button" onClick={useCurrentLocation}
             disabled={status === 'loading'}
             className="w-full flex items-center justify-center gap-2 mt-1 mb-2 px-4 py-3 rounded-xl text-sm font-semibold text-white active:scale-98 transition-transform disabled:opacity-60"
-            style={{ background: '#00A651' }}>
+            style={{ background: '#136B57' }}>
             <Icon name="location" size={16} />
             {status === 'loading' ? 'Getting location…' : 'Use my current location'}
           </button>

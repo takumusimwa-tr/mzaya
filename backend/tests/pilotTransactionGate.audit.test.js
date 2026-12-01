@@ -10,6 +10,6 @@ describe('07.6G transaction verification preflight (offline)', () => {
     expect(localDbGuard({ ...base, CHECKOUT_FINANCE_CONFIRM: '' })).toBeTruthy();
     expect(localDbGuard({ ...base, DB_URL: 'postgres://user:pass@db.example.com/mzaya' })).toBeTruthy();
     expect(localDbGuard({ ...base, DB_URL: 'postgres://user:pass@localhost/production' })).toBeTruthy();
-    expect(localDbGuard(base)).toBeNull();
+    expect(localDbGuard(base)).toContain('quarantined');
   });
 });

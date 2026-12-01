@@ -12,7 +12,6 @@ import useLocation from '../../hooks/useLocation'
 import LoadingState from '../../components/common/LoadingState'
 import ErrorState from '../../components/common/ErrorState'
 import Icon from '../../components/ui/Icon'
-import { MzayaWordmark } from '../../components/brand/MzayaLockup'
 import Money from '../../components/ui/Money'
 import imageUrl from '../../utils/imageUrl'
 import { useFavoriteIds } from '../../hooks/useFavorites'
@@ -24,9 +23,9 @@ import emptyProducts from '../../assets/brand/illustrations/empty-states/mzaya-e
 // One calm white canvas, one confident green, charcoal text. Colour is reserved
 // for actions and state so the eye goes to stores and food, not chrome.
 const T = {
-  green: '#086C55',      // approved deep emerald action color
+  green: '#136B57',      // approved deep emerald action color
   greenDeep: '#052A25',  // primary deep emerald
-  greenTint: '#E7F3EE',  // restrained emerald tint
+  greenTint: '#E2EFE9',  // restrained emerald tint
   ink: '#16191A',
   ink2: '#5F6B66',
   ink3: '#8C9692',
@@ -139,9 +138,10 @@ export default function HomePage() {
     setSearch('')
   }
 
-  const runSearch = (term) => {
+  const runSearch = (term, targetCategory = category) => {
     const q = term.trim()
     setSearchOpen(false)
+    setCategory(targetCategory)
     setSearch(q)
     if (q) saveRecent(q)
   }
@@ -154,16 +154,15 @@ export default function HomePage() {
     <main className="min-h-screen bg-white pb-36" style={{ color: T.ink }}>
       {/* ── Top bar: where am I, who am I, what's in my bag ─────────────────── */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur" style={{ paddingTop: 'max(env(safe-area-inset-top), 12px)' }}>
-        <div className="flex h-14 items-center justify-between gap-3 px-4 md:px-8">
-          <MzayaWordmark className="hidden md:block shrink-0" />
+        <div className="flex min-h-14 items-center justify-between gap-2 px-3 sm:px-4 md:gap-4 md:px-8" data-testid="discovery-header">
           <button type="button" onClick={() => setCitySheet(true)}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-full pr-2 text-left active:opacity-70"
-            aria-label="Change delivery city">
-            <MapPin size={18} strokeWidth={2.2} style={{ color: T.green }} />
-            <span className="text-[15px] font-bold tracking-[-0.01em]">{selectedCity?.name || 'Choose city'}</span>
-            <ChevronDown size={16} strokeWidth={2.4} style={{ color: T.ink2 }} />
+            className="flex min-h-[44px] min-w-0 flex-1 items-center gap-1 rounded-full text-left active:opacity-70 md:max-w-[75%] md:gap-1.5"
+            aria-label="Change delivery city" title={selectedCity?.name || 'Choose city'}>
+            <MapPin size={18} strokeWidth={2.2} className="shrink-0" aria-hidden="true" style={{ color: T.green }} />
+            <span className="min-w-0 truncate text-[13px] font-bold tracking-[-0.01em] sm:text-[15px]">{selectedCity?.name || 'Choose city'}</span>
+            <ChevronDown size={16} strokeWidth={2.4} className="shrink-0" aria-hidden="true" style={{ color: T.ink2 }} />
           </button>
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-0 sm:gap-1">
             <HeaderIcon label="Account" onClick={() => navigate('/profile')}><UserRound size={22} strokeWidth={1.9} /></HeaderIcon>
             <HeaderIcon label={`Cart, ${totalItems} items`} onClick={() => navigate('/cart')}>
               <ShoppingBag size={22} strokeWidth={1.9} />
@@ -225,7 +224,7 @@ export default function HomePage() {
 
           {/* Image-led discovery: real catalogue records only, never demo inventory. */}
           {!productsError && (productsLoading || products.length > 0) && (
-            <section className="pt-7">
+            <section className="pt-7" aria-label={copy.popular}>
               <SectionHeader title={copy.popular} />
               <div className="grid grid-cols-2 gap-3 px-4 sm:grid-cols-3 md:gap-5 md:px-8 lg:grid-cols-4 xl:grid-cols-5">
                 {productsLoading
@@ -235,7 +234,7 @@ export default function HomePage() {
             </section>
           )}
 
-          <section className="pt-7">
+          <section className="pt-7" aria-label={copy.stores}>
             <SectionHeader title={copy.stores} count={brands.length} />
             {brandsError ? (
               <div className="px-4"><ErrorState title="Couldn’t load vendors" description="Check your connection and try again." onRetry={() => refetchBrands()} /></div>
@@ -278,21 +277,21 @@ export default function HomePage() {
           )}
           {totalItems > 0 && (
             <button type="button" onClick={() => navigate('/cart')}
-              className="mx-auto flex h-14 w-full max-w-md items-center gap-3 rounded-full px-5 text-white shadow-[0_10px_28px_rgba(5,42,37,0.35)] transition-transform active:scale-[0.99]"
+              className="mx-auto flex h-14 w-full max-w-xl items-center gap-3 rounded-full px-5 text-white shadow-[0_10px_28px_rgba(5,42,37,0.35)] transition-transform active:scale-[0.99]"
               style={{ background: T.green }}>
               <ShoppingBag size={20} strokeWidth={2.2} />
-              <span className="flex-1 text-left leading-tight">
+              <span className="min-w-0 flex-1 text-left leading-tight">
                 <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-white/80">View cart · {totalItems}</span>
                 <span className="block truncate text-[15px] font-bold">{cartVendor || 'Your order'}</span>
               </span>
-              <span className="text-[15px] font-bold"><Money usd={cartTotal} /></span>
+              <span className="shrink-0 whitespace-nowrap text-[15px] font-bold"><Money usd={cartTotal} inverse /></span>
             </button>
           )}
         </div>
       )}
 
       {searchOpen && (
-        <SearchScreen placeholder={copy.search} initial={search} products={products}
+        <SearchScreen placeholder={copy.search} initial={search} products={products} brands={brands} category={category} cityId={selectedCity?.id}
           onClose={() => setSearchOpen(false)} onSearch={runSearch} />
       )}
       {citySheet && (
@@ -390,12 +389,12 @@ function SearchResults({ term, loading, products, brands, onProduct, onStore }) 
       {products.length > 0 && (
         <section className="pt-2">
           <SectionHeader title="Items" count={products.length} />
-          <ul className="px-4">
+          <ul className="grid grid-cols-1 gap-3 px-4 md:grid-cols-2 md:px-8">
             {products.map((p) => (
-              <li key={`${p.branch_id}-${p.item_id}`} className="border-b last:border-b-0" style={{ borderColor: T.line }}>
+              <li key={`${p.branch_id}-${p.item_id}`} className="min-w-0 rounded-xl border bg-white px-3" style={{ borderColor: T.line }}>
                 <button type="button" onClick={() => onProduct(p)} className="flex w-full items-center gap-3 py-3 text-left active:opacity-70">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-bold">{p.name}</span>
+                    <span className="block line-clamp-2 text-[15px] font-bold">{p.name}</span>
                     <span className="block truncate text-[13px]" style={{ color: T.ink2 }}>
                       {p.brand_name}{p.distance_km != null && <> · {p.distance_km} km</>}
                     </span>
@@ -414,16 +413,41 @@ function SearchResults({ term, loading, products, brands, onProduct, onStore }) 
   )
 }
 
-function SearchScreen({ placeholder, initial, products, onClose, onSearch }) {
+function SearchScreen({ placeholder, initial, products, brands, category, cityId, onClose, onSearch }) {
   const [value, setValue] = useState(initial)
   const [recents, setRecents] = useState(readRecents)
   const inputRef = useRef(null)
   useEffect(() => { inputRef.current?.focus() }, [])
 
-  const suggestions = useMemo(
-    () => [...new Set(products.map((p) => p.name))].slice(0, 6),
-    [products],
-  )
+  const term = value.trim()
+  const [debounced, setDebounced] = useState('')
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(term), 300)
+    return () => clearTimeout(timer)
+  }, [term])
+  const { data: matches = [], isFetching, isError } = useQuery({
+    queryKey: ['live-search-suggestions', cityId, debounced],
+    queryFn: async () => {
+      const groups = await Promise.all(['food', 'grocery', 'materials'].map(async (vertical) => {
+        const { data } = await browseAPI.products({ category: vertical, city_id: cityId, q: debounced })
+        return (data.products || []).map((p) => ({ name: p.name, category: vertical }))
+      }))
+      return groups.flat()
+    },
+    enabled: !!cityId && term.length >= 2 && term === debounced,
+    staleTime: 30_000,
+    retry: false,
+  })
+  const suggestions = useMemo(() => {
+    if (!term) return [...new Set(products.map((p) => p.name))].slice(0, 6).map((name) => ({ name, category }))
+    if (term !== debounced || term.length < 2) return []
+    const needle = term.toLowerCase()
+    const candidates = [...matches, ...brands.filter((b) => b.name.toLowerCase().includes(needle)).map((b) => ({ name: b.name, category }))]
+    const unique = [...new Map(candidates.map((p) => [`${p.category}:${p.name.toLowerCase()}`, p])).values()]
+    return unique.sort((a, b) => Number(b.name.toLowerCase().startsWith(needle)) - Number(a.name.toLowerCase().startsWith(needle)) || Number(b.category === category) - Number(a.category === category)).slice(0, 8)
+  }, [term, debounced, products, matches, brands, category])
+  const pending = term.length >= 2 && !!cityId && (term !== debounced || isFetching)
+  const submit = () => onSearch(value, suggestions[0]?.category || category)
   const clearRecents = () => {
     try { localStorage.removeItem(RECENTS_KEY) } catch { /* ignore */ }
     setRecents([])
@@ -431,25 +455,25 @@ function SearchScreen({ placeholder, initial, products, onClose, onSearch }) {
 
   return (
     <div className="fixed inset-0 z-[70] flex flex-col bg-white" role="dialog" aria-label="Search">
-      <form onSubmit={(e) => { e.preventDefault(); onSearch(value) }}
+      <form onSubmit={(e) => { e.preventDefault(); submit() }}
         className="mx-auto flex w-full max-w-3xl items-center gap-2 px-3 pb-3" style={{ paddingTop: 'max(env(safe-area-inset-top), 12px)' }}>
         <button type="button" onClick={onClose} aria-label="Close search" className="flex h-11 w-11 items-center justify-center rounded-full active:bg-black/5">
           <ArrowLeft size={22} strokeWidth={2} />
         </button>
-        <label className="flex h-11 flex-1 items-center gap-2.5 rounded-full px-4" style={{ background: T.fill }}>
+        <div className="mzaya-search-field flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full px-4" style={{ background: T.fill }}>
           <Search size={18} strokeWidth={2.2} />
-          <input ref={inputRef} value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder}
+          <input ref={inputRef} value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} aria-label="Search catalog" autoComplete="off"
             enterKeyHint="search" className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#8C9692]" />
           {value && (
             <button type="button" onClick={() => setValue('')} aria-label="Clear" className="flex h-6 w-6 items-center justify-center rounded-full" style={{ background: '#DDE2DF' }}>
               <X size={13} strokeWidth={2.6} />
             </button>
           )}
-        </label>
+        </div>
       </form>
 
       <div className="mx-auto w-full max-w-3xl flex-1 overflow-y-auto pb-10">
-        {recents.length > 0 && (
+        {!term && recents.length > 0 && (
           <section className="pt-2">
             <div className="flex items-baseline justify-between px-4 pb-1">
               <h2 className="text-[17px] font-extrabold">Recent searches</h2>
@@ -467,15 +491,19 @@ function SearchScreen({ placeholder, initial, products, onClose, onSearch }) {
             </ul>
           </section>
         )}
-        {suggestions.length > 0 && (
-          <section className="pt-4">
-            <h2 className="px-4 pb-1 text-[17px] font-extrabold">Popular right now</h2>
+        {term && <div className="px-4 pt-3 text-sm" role="status" style={{ color: T.ink2 }}>
+          {!cityId ? 'Choose a delivery city to search.' : term.length < 2 ? 'Type at least two characters.' : pending ? 'Finding matches…' : isError ? 'Suggestions unavailable. Press Enter to search.' : !suggestions.length ? 'No matching suggestions. Try another item or store.' : `${suggestions.length} suggestions`}
+        </div>}
+        {!pending && suggestions.length > 0 && (
+          <section className="pt-4" aria-label={term ? 'Matching suggestions' : 'Popular searches'}>
+            <h2 className="px-4 pb-1 text-[17px] font-extrabold">{term ? 'Matching suggestions' : 'Popular right now'}</h2>
             <ul>
               {suggestions.map((s) => (
-                <li key={s}>
-                  <button type="button" onClick={() => onSearch(s)} className="flex h-12 w-full items-center gap-4 px-4 text-left active:bg-black/5">
+                <li key={`${s.category}:${s.name}`}>
+                  <button type="button" onClick={() => onSearch(s.name, s.category)} className="flex h-12 w-full items-center gap-4 px-4 text-left active:bg-black/5">
                     <Search size={18} strokeWidth={2} style={{ color: T.ink2 }} />
-                    <span className="flex-1 truncate text-[15px]">{s}</span>
+                    <span className="min-w-0 flex-1 truncate text-[15px]">{s.name}</span>
+                    {term && <span className="shrink-0 text-xs" style={{ color: T.ink2 }}>{CATEGORIES.find((c) => c.id === s.category)?.label}</span>}
                     <ChevronRight size={16} style={{ color: T.ink3 }} />
                   </button>
                 </li>
@@ -489,24 +517,43 @@ function SearchScreen({ placeholder, initial, products, onClose, onSearch }) {
 }
 
 function CitySheet({ cities, current, onClose, onPick }) {
+  const dialogRef = useRef(null)
+  useEffect(() => {
+    const previous = document.activeElement
+    const dialog = dialogRef.current
+    dialog?.querySelector('[aria-label="Close city selection"]')?.focus()
+    return () => { if (previous?.isConnected) previous.focus() }
+  }, [])
+  const handleKey = (event) => {
+    if (event.key === 'Escape') { event.preventDefault(); onClose(); return }
+    if (event.key !== 'Tab') return
+    const buttons = [...dialogRef.current.querySelectorAll('button:not([tabindex="-1"])')]
+    if (!buttons.length) return
+    const first = buttons[0], last = buttons[buttons.length - 1]
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+  }
   return (
-    <div className="fixed inset-0 z-[70]" role="dialog" aria-label="Choose your city">
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/40" />
-      <div className="absolute inset-x-0 bottom-0 rounded-t-[20px] bg-white px-4 pt-3 shadow-[0_-8px_30px_rgba(0,0,0,0.12)]"
+    <div ref={dialogRef} className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Choose your city" onKeyDown={handleKey}>
+      <button type="button" tabIndex={-1} aria-label="Dismiss city selection" onClick={onClose} className="absolute inset-0 bg-black/40" />
+      <div className="absolute inset-x-0 bottom-0 mx-auto max-h-[80dvh] max-w-xl overflow-y-auto rounded-t-[20px] bg-white px-4 pt-3 shadow-[0_-8px_30px_rgba(0,0,0,0.12)]"
         style={{ paddingBottom: 'calc(20px + env(safe-area-inset-bottom))' }}>
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-black/15" />
-        <h2 className="pb-2 text-[19px] font-extrabold">Deliver to</h2>
+        <div className="flex items-center justify-between gap-3 pb-2">
+          <h2 className="text-[19px] font-extrabold">Deliver to</h2>
+          <button type="button" aria-label="Close city selection" onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F4F6F5] focus-visible:outline focus-visible:outline-[#136B57]"><X size={20} aria-hidden="true" /></button>
+        </div>
         <ul>
           {cities.map((c) => {
             const active = c.slug === current?.slug
             return (
               <li key={c.slug}>
-                <button type="button" onClick={() => onPick(c)} className="flex h-14 w-full items-center gap-3 text-left active:opacity-70">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full" style={{ background: active ? T.green : T.greenTint, color: active ? '#fff' : T.greenDeep }}>
-                    <MapPin size={18} strokeWidth={2.2} />
+                <button type="button" onClick={() => onPick(c)} className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:opacity-70 focus-visible:outline focus-visible:outline-[#136B57]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ background: active ? T.green : T.greenTint, color: active ? '#fff' : T.greenDeep }}>
+                    <MapPin size={18} strokeWidth={2.2} aria-hidden="true" />
                   </span>
-                  <span className="flex-1 text-[16px] font-semibold">{c.name}</span>
-                  {active && <span className="text-[13px] font-bold" style={{ color: T.green }}>Current</span>}
+                  <span className="min-w-0 flex-1 break-words text-[16px] font-semibold">{c.name}</span>
+                  {active && <span className="shrink-0 text-[13px] font-bold" style={{ color: T.green }}>Current</span>}
                 </button>
               </li>
             )

@@ -5,7 +5,7 @@ import Money from '../../components/ui/Money'
 import emptyCart from '../../assets/brand/illustrations/empty-states/mzaya-empty-cart.svg'
 
 const T = {
-  green: '#086C55', greenDeep: '#052A25', greenTint: '#E7F3EE',
+  green: '#136B57', greenDeep: '#052A25', greenTint: '#E2EFE9',
   ink: '#16191A', ink2: '#5F6B66', ink3: '#8C9692', line: '#ECEFED', fill: '#F4F6F5',
 }
 
@@ -89,13 +89,13 @@ export default function CartPage() {
         <Row label="Delivery fee" value="Worked out at checkout" muted />
       </section>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md bg-white px-4 pt-3"
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[960px] bg-white px-4 pt-3 md:px-8"
         style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))', boxShadow: '0 -8px 24px rgba(0,0,0,0.06)' }}>
         <button type="button" onClick={() => navigate('/checkout')}
           className="flex h-14 w-full items-center justify-between rounded-full px-6 text-[16px] font-bold text-white active:scale-[0.99] transition-transform"
           style={{ background: T.green }}>
           <span>Go to checkout</span>
-          <Money usd={subtotal} />
+          <Money usd={subtotal} inverse />
         </button>
       </div>
     </main>

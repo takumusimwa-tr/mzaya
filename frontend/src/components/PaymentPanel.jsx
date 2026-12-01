@@ -109,7 +109,7 @@ export default function PaymentPanel({ order, onPaid }) {
   if (stage === 'paid') {
     return (
       <div className="bg-white rounded-2xl p-5 border border-gray-100 text-center">
-        <div className="mb-2 flex justify-center" style={{ color: '#00A651' }}><Icon name="delivered" size={40} /></div>
+        <div className="mb-2 flex justify-center" style={{ color: '#136B57' }}><Icon name="delivered" size={40} /></div>
         <p className="font-bold text-gray-900">Payment received</p>
         <p className="text-sm text-gray-400 mt-1">Your order is being processed.</p>
       </div>
@@ -146,14 +146,14 @@ export default function PaymentPanel({ order, onPaid }) {
             {METHODS.map((m) => (
               <button key={m.id} type="button" disabled={stage === 'pushing'} onClick={() => setMethod(m.id)}
                 className="flex items-center justify-between p-3 rounded-xl border text-left transition-all"
-                style={method === m.id ? { borderColor: '#00A651', background: '#EDFAF3' } : { borderColor: '#E5E7EB' }}>
+                style={method === m.id ? { borderColor: '#136B57', background: '#F1F7F4' } : { borderColor: '#E5E7EB' }}>
                 <div>
                   <p className="text-sm font-semibold text-gray-800">{m.label}</p>
                   <p className="text-xs text-gray-400">{m.sub}</p>
                 </div>
                 <span className="w-4 h-4 rounded-full border-2 flex items-center justify-center"
-                  style={{ borderColor: method === m.id ? '#00A651' : '#D1D5DB' }}>
-                  {method === m.id && <span className="w-2 h-2 rounded-full" style={{ background: '#00A651' }} />}
+                  style={{ borderColor: method === m.id ? '#136B57' : '#D1D5DB' }}>
+                  {method === m.id && <span className="w-2 h-2 rounded-full" style={{ background: '#136B57' }} />}
                 </span>
               </button>
             ))}
@@ -171,7 +171,7 @@ export default function PaymentPanel({ order, onPaid }) {
 
           <button type="button" onClick={pay} disabled={['pushing', 'polling', 'redirecting'].includes(stage)}
             className="w-full py-3.5 disabled:opacity-60 rounded-xl text-white font-bold active:scale-98 transition-transform"
-            style={{ background: '#00A651' }}>
+            style={{ background: '#136B57' }}>
             Pay US${Number(order.total_usd).toFixed(2)}
           </button>
           {stage === 'failed' && (

@@ -22,7 +22,7 @@ export default function RiderEarnings() {
   return (
     <div className="pb-24">
       {/* Header */}
-      <div className="bg-[#00A651] px-4 pt-12 pb-6">
+      <div className="bg-[#136B57] px-4 pt-12 pb-6">
         <p className="text-white/80 text-xs">Your earnings</p>
         <h1 className="text-white font-bold text-2xl mt-1">US${totalEarnings.toFixed(2)}</h1>
         <p className="text-white/70 text-xs mt-0.5">All time · {completed.length} deliveries</p>

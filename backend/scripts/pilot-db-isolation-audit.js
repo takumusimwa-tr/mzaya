@@ -1,35 +1,24 @@
 'use strict';
-// 07.6H: offline-only review of fixture isolation requirements.
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const files = Object.freeze({
-  gate: 'scripts/pilot-transaction-gate.js',
-  resetHelper: 'tests/setup.js',
-  provider: 'tests/providerOutcomeConcurrency.e2e.test.js',
-  finance: 'tests/checkout075r.finance.postgres.test.js',
-});
-function inspect(read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8')) {
-  const sources = Object.fromEntries(Object.entries(files).map(([key, relative]) => [key, read(relative)]));
+const files = Object.freeze({ gate: 'scripts/pilot-transaction-gate.js', resetHelper: 'tests/setup.js', guard: 'tests/integrationDatabaseGuard.js', provider: 'tests/providerOutcomeConcurrency.e2e.test.js', finance: 'tests/checkout075r.finance.postgres.test.js' });
+function inspect(read = relative => fs.readFileSync(path.join(root, relative), 'utf8')) {
+  const s = Object.fromEntries(Object.entries(files).map(([key, relative]) => [key, read(relative)]));
   return [
-    { name: '07.6G preflight targets mzaya', passed: /url\.pathname\s*!==\s*['"]\/mzaya['"]/.test(sources.gate) },
-    { name: 'Database reset requires test-named database', passed: /database name must contain|\/test\/i\.test\(databaseName\)/i.test(sources.resetHelper) },
-    { name: 'Provider suite calls resetDatabase', passed: /await\s+resetDatabase\s*\(/.test(sources.provider) },
-    { name: 'Finance fixture requires explicit disposable confirmation', passed: /CHECKOUT_FINANCE_CONFIRM/.test(sources.finance) && /DISPOSABLE_LOCAL_DATABASE_ONLY/.test(sources.finance) },
-    { name: 'Finance fixture restricts DB name to mzaya', passed: /url\.pathname\s*,\s*['"]\/mzaya['"]/.test(sources.finance) },
+    { name: 'Legacy database gate fails closed', passed: /Legacy database fixtures are quarantined/.test(s.gate) },
+    { name: 'Exact integration database name required', passed: /url\.pathname\s*!==\s*['"]\/mzaya_integration_test['"]/.test(s.guard) },
+    { name: 'Database reset verifies actual database name before sync', passed: /SELECT current_database\(\)/.test(s.resetHelper) && /rows\[0\]\?\.name !== 'mzaya_integration_test'/.test(s.resetHelper) && s.resetHelper.indexOf('SELECT current_database()') < s.resetHelper.lastIndexOf('sequelize.sync({ force: true })') },
+    { name: 'Provider suite calls resetDatabase', passed: /await\s+resetDatabase\s*\(/.test(s.provider) },
+    { name: 'Legacy finance fixture is quarantined before DB import', passed: s.finance.includes("require('./legacyDatabaseFixtureGuard')") && s.finance.indexOf('legacyDatabaseFixtureGuard') < s.finance.indexOf('src/config/db') },
   ];
 }
 function main() {
   let results;
-  try { results = inspect(); } catch (error) {
-    console.error(`FAIL: cannot inspect fixture source: ${error.message}`);
-    return 1;
-  }
+  try { results = inspect(); } catch { console.error('FAIL: cannot inspect fixture source'); return 1; }
   for (const item of results) console.log(`${item.passed ? 'PASS' : 'REVIEW'} ${item.name}`);
-  if (results.some(item => !item.passed)) return 1;
-  console.log('BLOCKED: do not run provider reset suite using the 07.6G mzaya preflight.');
-  console.log('No database was accessed. Use separate, independently reviewed disposable DB configurations.');
-  return 0;
+  console.log('OFFLINE ONLY: run delivery-integration-preflight.js before any guarded integration suite.');
+  return results.every(item => item.passed) ? 0 : 1;
 }
 if (require.main === module) process.exitCode = main();
 module.exports = { files, inspect, main };

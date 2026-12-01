@@ -14,18 +14,8 @@ async function main() {
     server.once('error', reject);
     server.listen(5107, '127.0.0.1', resolve);
   });
-  // Prevent dotenv from loading any real service credentials in this process.
-  const dotenv = require('dotenv');
-  dotenv.config = () => ({ parsed: {} });
-  Object.assign(process.env, {
-    JWT_SECRET: randomBytes(48).toString('hex'), CLIENT_ORIGINS: 'http://127.0.0.1:5177',
-    CLIENT_URL: 'http://127.0.0.1:5177', APP_URL: 'http://127.0.0.1:5107',
-    REDIS_URL: '', ECOCASH_API_KEY: '', CLOUDINARY_CLOUD_NAME: '', CLOUDINARY_API_KEY: '', CLOUDINARY_API_SECRET: '',
-    MEDIA_STORAGE_DRIVER: 'local', MEDIA_BUCKET: '', ML_SERVICE_URL: 'http://127.0.0.1:1',
-    NOTIFICATION_EMAIL_MODE: 'disabled', NOTIFICATION_SMS_MODE: 'disabled', NOTIFICATION_PUSH_MODE: 'disabled',
-    CHAT_PUSH_MODE: 'disabled', SETTLEMENT_PAYOUT_MODE: 'disabled', TREASURY_TRANSFER_MODE: 'disabled',
-    FINANCE_FAILURE_INJECTION: '', FINANCE_FAILURE_POINT: '', PORT: '5107',
-  });
+  process.env.JWT_SECRET = randomBytes(48).toString('hex');
+  process.env.PORT = '5107';
   require('../tests/env');
   const { resetDatabase, closeDatabase } = require('../tests/setup');
   const { seedBrowserFixtures } = require('../tests/browserFixtures');

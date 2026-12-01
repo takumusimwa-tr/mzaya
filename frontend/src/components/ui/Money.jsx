@@ -38,6 +38,7 @@ export default function Money({
   className = '',
   zigClassName = '',
   muted = false,
+  inverse = false,
 }) {
   const zigValue =
     zig === true
@@ -55,7 +56,7 @@ export default function Money({
       <span
         className={`${sizeClass} font-semibold tracking-[-0.01em]`}
         style={{
-          color: muted
+          color: inverse ? 'var(--mzaya-on-primary)' : muted
             ? 'var(--mzaya-text-secondary)'
             : 'var(--mzaya-text-primary)',
         }}
@@ -66,7 +67,7 @@ export default function Money({
       {zigValue != null && (
         <span
           className={`mt-1 text-[11px] font-medium ${zigClassName}`}
-          style={{ color: 'var(--mzaya-text-muted)' }}
+          style={{ color: inverse ? 'var(--mzaya-on-primary)' : 'var(--mzaya-text-muted)' }}
         >
           ≈ {formatZig(zigValue)}
         </span>

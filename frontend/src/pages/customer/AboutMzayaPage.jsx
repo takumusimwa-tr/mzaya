@@ -31,7 +31,7 @@ import { ArrowUpRight, ShieldCheck, Truck } from 'lucide-react'
 import AppHeader from '../../components/layout/AppHeader'
 import PageShell from '../../components/layout/PageShell'
 import Button from '../../components/ui/Button'
-import MzayaIcon from '../../components/brand/MzayaIcon'
+import MzayaLockup from '../../components/brand/MzayaLockup'
 
 export default function AboutMzayaPage({
   version,
@@ -53,26 +53,17 @@ export default function AboutMzayaPage({
 
       <main className="mx-auto w-full max-w-3xl px-4 pb-12 pt-4 sm:px-6">
         <section
-          className="overflow-hidden rounded-[28px] border p-6 sm:p-8"
+          className="overflow-hidden rounded-[24px] border bg-white p-5 sm:p-7"
           style={{
             borderColor: 'var(--mzaya-border)',
-            background:
-              'linear-gradient(145deg, var(--mzaya-primary-soft), var(--mzaya-surface))',
-            boxShadow: 'var(--mzaya-shadow-md)',
           }}
         >
-          <div
-            className="flex h-16 w-16 items-center justify-center rounded-[20px]"
-            style={{
-              background: 'var(--mzaya-primary)',
-              color: 'white',
-            }}
-          >
-            <MzayaIcon size={42} color="white" />
+          <div data-testid="about-brand" className="max-w-full">
+            <MzayaLockup iconSize={64} tagline={false} className="max-w-full" />
           </div>
 
           <p
-            className="mt-7 text-[12px] font-semibold uppercase tracking-[0.18em]"
+            className="mt-4 text-[12px] font-semibold uppercase tracking-[0.18em]"
             style={{ color: 'var(--mzaya-primary)' }}
           >
             Tumai Mzaya
@@ -98,7 +89,6 @@ export default function AboutMzayaPage({
             className="rounded-[22px] border bg-white p-5"
             style={{
               borderColor: 'var(--mzaya-border)',
-              boxShadow: 'var(--mzaya-shadow-sm)',
             }}
           >
             <Truck
@@ -126,7 +116,6 @@ export default function AboutMzayaPage({
             className="rounded-[22px] border bg-white p-5"
             style={{
               borderColor: 'var(--mzaya-border)',
-              boxShadow: 'var(--mzaya-shadow-sm)',
             }}
           >
             <ShieldCheck
@@ -155,7 +144,6 @@ export default function AboutMzayaPage({
           className="mt-5 rounded-[22px] border bg-white p-5"
           style={{
             borderColor: 'var(--mzaya-border)',
-            boxShadow: 'var(--mzaya-shadow-sm)',
           }}
           aria-labelledby="app-information-heading"
         >

@@ -31,7 +31,9 @@ const API_SECRET = process.env.CLOUDINARY_API_SECRET || '';
 const USE_CLOUDINARY = !!(CLOUD_NAME && API_KEY && API_SECRET);
 
 // Local fallback dir (dev only — ephemeral on most hosts, hence Cloudinary).
-const UPLOAD_DIR = path.join(__dirname, '..', '..', 'uploads');
+const UPLOAD_DIR = process.env.NODE_ENV === 'test' && process.env.CLASSIC_UPLOAD_ROOT
+  ? path.resolve(process.env.CLASSIC_UPLOAD_ROOT)
+  : path.join(__dirname, '..', '..', 'uploads');
 if (!fs.existsSync(UPLOAD_DIR)) {
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 }

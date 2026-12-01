@@ -1,4 +1,5 @@
 'use strict';
+require('./legacyDatabaseFixtureGuard');
 // Run only against a disposable local development database.
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');

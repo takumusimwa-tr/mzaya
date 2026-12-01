@@ -63,7 +63,7 @@ export default function ErrandPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (loading) return
+    if (loading || import.meta.env.VITE_MZAYA_DEMO === 'true') return
     setError('')
 
     if (!form.task_type) {
@@ -121,7 +121,7 @@ export default function ErrandPage() {
   return (
     <div className="pb-48">
       {/* Header */}
-      <div className="bg-[#00A651] px-4 pt-12 pb-6">
+      <div className="bg-[#136B57] px-4 pt-6 pb-6 md:px-8">
         <button onClick={() => navigate(-1)} className="bg-white/20 p-2 rounded-full mb-4 inline-block">
           <BackIcon />
         </button>
@@ -129,7 +129,7 @@ export default function ErrandPage() {
         <p className="text-white/80 text-sm mt-1">We'll send a Mzaya to handle it for you</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="px-4 mt-4 flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="px-4 mt-4 flex flex-col gap-4 md:px-8">
         {error && (
           <div className="p-3 bg-red-50 border border-red-100 rounded-xl">
             <p className="text-sm text-red-600">{error}</p>
@@ -139,7 +139,7 @@ export default function ErrandPage() {
         {/* Task type */}
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
           <h2 className="text-sm font-bold text-gray-700 mb-3">What type of errand?</h2>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {TASK_TYPES.map((t) => (
               <button
                 key={t.id}
@@ -300,15 +300,16 @@ export default function ErrandPage() {
       {/* Submit button */}
       {/* Pinned to the screen's bottom edge; the customer app has no tab bar.
           The padding clears the iPhone home indicator. */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] z-30
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[960px] px-4 pt-3 md:px-8 pb-[calc(12px+env(safe-area-inset-bottom))] z-30
                       bg-gradient-to-t from-white via-white to-transparent">
         <Button
           size="lg"
           loading={loading}
+          disabled={import.meta.env.VITE_MZAYA_DEMO === 'true'}
           onClick={handleSubmit}
-          className="bg-[#00A651] hover:bg-[#00873F]"
+          className="bg-[#136B57] hover:bg-[#0F5A4A]"
         >
-          Book errand
+          {import.meta.env.VITE_MZAYA_DEMO === 'true' ? 'Demo preview only' : 'Book errand'}
         </Button>
       </div>
     </div>

@@ -18,9 +18,9 @@ export default function CampaignTrends() {
     {isLoading && <p className="mt-4 text-sm">Loading trends...</p>}
     {isError && <div className="mt-4 text-sm" role="alert">Trends unavailable. <button className="underline" onClick={() => refetch()}>Retry</button></div>}
     {data && <>
-      <div className="mt-4 grid grid-cols-3 gap-2 text-center">{[['Impressions', data.total.impressions], ['Clicks', data.total.clicks], ['CTR', `${data.total.ctr}%`]].map(([name, value]) => <div key={name} className="rounded-xl bg-[#F1F7F4] p-3"><p className="text-lg font-bold text-[#086C55]">{value}</p><p className="text-xs text-[#5B7169]">{name}</p></div>)}</div>
+      <div className="mt-4 grid grid-cols-3 gap-2 text-center">{[['Impressions', data.total.impressions], ['Clicks', data.total.clicks], ['CTR', `${data.total.ctr}%`]].map(([name, value]) => <div key={name} className="rounded-xl bg-[#F1F7F4] p-3"><p className="text-lg font-bold text-[#136B57]">{value}</p><p className="text-xs text-[#5B7169]">{name}</p></div>)}</div>
       <div className="mt-5 flex h-36 items-end gap-1" role="img" aria-label={`Impressions per day over the last ${days} days`}>
-        {data.series.map(d => <div key={d.date} title={`${d.date}: ${d.impressions} impressions, ${d.clicks} clicks`} className="min-w-0 flex-1 rounded-t bg-[#086C55]" style={{ height: `${Math.max(d.impressions ? 3 : 0, d.impressions / max * 100)}%` }} />)}
+        {data.series.map(d => <div key={d.date} title={`${d.date}: ${d.impressions} impressions, ${d.clicks} clicks`} className="min-w-0 flex-1 rounded-t bg-[#136B57]" style={{ height: `${Math.max(d.impressions ? 3 : 0, d.impressions / max * 100)}%` }} />)}
       </div>
       <div className="mt-2 flex justify-between text-xs text-[#5B7169]"><span>{data.series[0]?.date}</span><span>{data.series.at(-1)?.date}</span></div>
       <p className="mt-3 text-xs text-[#5B7169]">These are recorded events, not verified unique people or billable advertising metrics.</p>

@@ -107,7 +107,7 @@ export default function RegisterPage() {
 
         <p className="text-center text-sm text-gray-500 mt-6">
           Already have an account?{' '}
-          <Link to="/login" className="text-[#086C55] font-semibold">Login</Link>
+          <Link to="/login" className="text-[#136B57] font-semibold">Login</Link>
         </p>
       </div>
     </div>

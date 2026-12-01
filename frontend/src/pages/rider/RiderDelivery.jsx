@@ -14,8 +14,8 @@ import useRiderTracking from '../../hooks/useRiderTracking'
 import Icon from '../../components/ui/Icon'
 
 const STATUS_FLOW = {
-  accepted:  { next: 'picked_up',  label: 'Mark as Picked Up',  color: 'bg-[#00A651]' },
-  picked_up: { next: 'en_route',   label: 'Start Delivery',     color: 'bg-[#00A651]' },
+  accepted:  { next: 'picked_up',  label: 'Mark as Picked Up',  color: 'bg-[#136B57]' },
+  picked_up: { next: 'en_route',   label: 'Start Delivery',     color: 'bg-[#136B57]' },
   en_route:  { next: 'delivered',  label: 'Mark as Delivered',  color: 'bg-green-600'  },
 }
 
@@ -77,7 +77,7 @@ export default function RiderDelivery() {
   return (
     <div className="pb-24">
       {/* Header */}
-      <div className="px-4 pt-12 pb-6" style={{ background: '#00A651' }}>
+      <div className="px-4 pt-12 pb-6" style={{ background: '#136B57' }}>
         <button onClick={() => navigate('/rider')} className="bg-white/20 p-2 rounded-full mb-4 inline-block">
           <BackIcon />
         </button>
@@ -179,7 +179,7 @@ export default function RiderDelivery() {
       <div className="px-4 mt-3">
         <button onClick={() => setShowChat(true)}
           className="w-full py-3 rounded-2xl font-bold flex items-center justify-center gap-2 active:scale-98"
-          style={{ background: '#EDFAF3', color: '#00A651' }}>
+          style={{ background: '#F1F7F4', color: '#136B57' }}>
           <Icon name="chat" size={15} className="inline" /> Message customer & store
         </button>
       </div>
@@ -195,7 +195,7 @@ export default function RiderDelivery() {
       </div>
       {/* Action button */}
       {nextStep && !showProof && (
-        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-md px-4 pb-4 bg-gradient-to-t from-white via-white to-transparent pt-4">
+        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[960px] px-4 pb-4 bg-gradient-to-t from-white via-white to-transparent pt-4">
           <button
             onClick={() => nextStep.next === 'delivered' ? setShowProof(true) : updateStatus.mutate(nextStep.next)}
             disabled={updateStatus.isPending || showProof || completion.submitting}
@@ -207,7 +207,7 @@ export default function RiderDelivery() {
       )}
 
       {order.status === 'delivered' && (
-        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-md px-4 pb-4 pt-4">
+        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[960px] px-4 pb-4 pt-4">
           <div className="w-full bg-green-50 border border-green-200 text-green-700 py-4 rounded-2xl text-sm font-bold text-center">
             <Icon name="delivered" size={15} className="inline" /> Delivery completed
           </div>
@@ -230,7 +230,7 @@ function NavigateButton({ loc, address }) {
   return (
     <a href={url} target="_blank" rel="noopener noreferrer"
       className="flex-shrink-0 flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold active:scale-95 transition-transform"
-      style={{ background: '#EDFAF3', color: '#00A651' }}>
+      style={{ background: '#F1F7F4', color: '#136B57' }}>
       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
       </svg>

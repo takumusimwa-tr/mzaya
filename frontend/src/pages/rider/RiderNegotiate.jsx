@@ -29,7 +29,7 @@ export default function RiderNegotiate() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-24">
-      <div className="px-4 pt-12 pb-6" style={{ background: '#00A651' }}>
+      <div className="px-4 pt-12 pb-6" style={{ background: '#136B57' }}>
         <button onClick={() => navigate('/rider')} className="text-white/80 text-sm mb-3">← Back</button>
         <h1 className="text-2xl font-black text-white">Name-your-fare jobs</h1>
         <p className="text-white/80 text-sm mt-1">Accept the customer's price or propose your own.</p>
@@ -91,7 +91,7 @@ function NegotiableCard({ order }) {
       </div>
 
       {alreadyOffered ? (
-        <div className="text-center py-2 rounded-xl bg-green-50 text-sm font-semibold" style={{ color: '#00A651' }}>
+        <div className="text-center py-2 rounded-xl bg-green-50 text-sm font-semibold" style={{ color: '#136B57' }}>
           ✓ You offered US${Number(alreadyOffered.amount_usd).toFixed(2)}. Waiting for the customer.
         </div>
       ) : mode === 'counter' ? (
@@ -112,7 +112,7 @@ function NegotiableCard({ order }) {
               onClick={() => { const a = parseFloat(counter); if (a > 0) makeOffer.mutate({ type: 'counter', amount_usd: a }) }}
               disabled={makeOffer.isPending || !(parseFloat(counter) > 0)}
               className="flex-1 py-2.5 rounded-lg text-white text-sm font-semibold disabled:opacity-50"
-              style={{ background: '#00A651' }}>
+              style={{ background: '#136B57' }}>
               Send offer
             </button>
           </div>
@@ -125,7 +125,7 @@ function NegotiableCard({ order }) {
           </button>
           <button onClick={() => makeOffer.mutate({ type: 'accept' })} disabled={makeOffer.isPending}
             className="flex-1 py-2.5 rounded-lg text-white text-sm font-bold active:scale-95 disabled:opacity-50"
-            style={{ background: '#00A651' }}>
+            style={{ background: '#136B57' }}>
             {makeOffer.isPending ? '…' : `Accept $${Number(order.offered_fare_usd).toFixed(2)}`}
           </button>
         </div>

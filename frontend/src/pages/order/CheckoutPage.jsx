@@ -10,7 +10,7 @@ import useCartStore from '../../store/useCartStore'
 import Money from '../../components/ui/Money'
 
 const T = {
-  green: '#086C55', greenDeep: '#052A25', greenTint: '#E7F3EE',
+  green: '#136B57', greenDeep: '#052A25', greenTint: '#E2EFE9',
   ink: '#16191A', ink2: '#5F6B66', ink3: '#8C9692', line: '#ECEFED', fill: '#F4F6F5',
   red: '#C0392B', amber: '#9A6200', amberTint: '#FFF6E6',
 }
@@ -49,6 +49,7 @@ function toLocalInputValue(date) {
   return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}`
 }
 
+const DEMO_PREVIEW = import.meta.env.VITE_MZAYA_DEMO === 'true'
 const TIPS = [0, 1, 2, 5]
 const NEGOTIABLE = ['materials', 'errand']
 
@@ -102,7 +103,7 @@ export default function CheckoutPage() {
   // Live quote from the backend: the single source of truth for fee and vehicle,
   // computed exactly as at placement, so the price shown is the price charged.
   const { data: quote, isLoading: quoteLoading, isError: quoteError, refetch: refetchQuote } = useQuery({
-    queryKey: ['quote', cart.categoryType, subtotal, totalWeight, tip, promo?.discount_usd || 0],
+    queryKey: ['quote', cart.categoryType, cart.vendorId, cart.items.map(i => [i.id, i.qty]), subtotal, totalWeight, tip, promo?.discount_usd || 0],
     enabled: cart.items.length > 0,
     queryFn: () =>
       orderAPI.quote({
@@ -114,7 +115,8 @@ export default function CheckoutPage() {
   })
 
   const deliveryFee = quote ? quote.delivery_fee_usd : null
-  const total = quote ? quote.total_usd : subtotal
+  const total = quote?.total_usd
+  const quoteReady = !quoteLoading && !quoteError && quote != null && quote.total_usd != null && Number.isFinite(Number(quote.total_usd))
   const canNegotiate = NEGOTIABLE.includes(cart.categoryType)
 
   // ── Location ────────────────────────────────────────────────────────────────
@@ -235,7 +237,7 @@ export default function CheckoutPage() {
   }
 
   const handleSubmit = async () => {
-    if (submittingRef.current) return
+    if (submittingRef.current || DEMO_PREVIEW) return
     setError('')
 
     if (!dropoff.trim()) return fail('Add your delivery address', { address: true })
@@ -251,7 +253,7 @@ export default function CheckoutPage() {
       }
     }
 
-    if (quoteLoading || quoteError || !quote || !Number.isFinite(Number(quote.total_usd))) {
+    if (!quoteReady) {
       return fail('We could not confirm your total. Refresh the delivery quote and try again.')
     }
 
@@ -297,7 +299,7 @@ export default function CheckoutPage() {
 
   // Only worth mentioning for a real (non-light) vehicle.
   const showVehicleNote = quote?.vehicle && !['bicycle', 'motorbike'].includes(quote.vehicle.type)
-  const feeValue = quoteLoading && !quote ? 'Calculating' : quoteError ? 'Unavailable' : <Money usd={deliveryFee} />
+  const feeValue = quoteLoading ? 'Calculating' : !quoteReady ? 'Unavailable' : <Money usd={deliveryFee} />
 
   return (
     <main className="min-h-screen bg-white pb-44" style={{ color: T.ink }}>
@@ -312,6 +314,8 @@ export default function CheckoutPage() {
         </div>
       </header>
 
+      {DEMO_PREVIEW && <div role="note" className="mx-4 mt-3 rounded-xl border border-[var(--mzaya-border)] bg-[var(--mzaya-primary-soft)] px-4 py-3 text-sm">Demo preview · You can review delivery pricing, but orders and payments are disabled.</div>}
+
       {quoteError ? (
         <div className="mx-4 mt-3 rounded-xl px-4 py-3 text-[13px]" style={{ background: T.amberTint, color: T.amber }}>
           <span className="font-bold">Couldn’t refresh delivery pricing.</span>
@@ -319,6 +323,8 @@ export default function CheckoutPage() {
         </div>
       ) : null}
 
+      <div className="md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-5 md:px-4">
+      <div className="min-w-0">
       {/* ── When ─────────────────────────────────────────────────────────── */}
       <div className="px-4 pt-2">
         <div className="grid grid-cols-2 rounded-full p-1" style={{ background: T.fill }} role="tablist" aria-label="Delivery time">
@@ -339,7 +345,7 @@ export default function CheckoutPage() {
               min={toLocalInputValue(new Date(Date.now() + minLeadMinutes * 60 * 1000))}
               onChange={(e) => setScheduledFor(e.target.value)}
               aria-label="Delivery date and time"
-              className="h-12 w-full rounded-xl border px-4 text-[15px] outline-none focus:border-[#00A651]" style={{ borderColor: T.line }} />
+              className="h-12 w-full rounded-xl border px-4 text-[15px] outline-none focus:border-[#136B57]" style={{ borderColor: T.line }} />
             <p className="mt-1.5 text-[12px]" style={{ color: T.ink2 }}>
               {longestPrep > 30
                 ? `Some items need about ${longestPrep} min to prepare, so the earliest is ${minLeadMinutes} minutes from now.`
@@ -549,7 +555,7 @@ export default function CheckoutPage() {
                 onChange={(e) => { setPromoInput(e.target.value.toUpperCase()); setPromoStatus(''); setPromoError('') }}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyPromo() } }}
                 placeholder="Promo code"
-                className="h-12 flex-1 rounded-xl border px-4 text-[15px] uppercase outline-none focus:border-[#00A651]" style={{ borderColor: T.line }} />
+                className="h-12 flex-1 rounded-xl border px-4 text-[15px] uppercase outline-none focus:border-[#136B57]" style={{ borderColor: T.line }} />
               <button type="button" onClick={applyPromo} disabled={!promoInput.trim() || promoStatus === 'loading'}
                 className="h-12 rounded-xl px-5 text-[14px] font-bold text-white disabled:opacity-50" style={{ background: T.ink }}>
                 {promoStatus === 'loading' ? 'Checking' : 'Apply'}
@@ -560,6 +566,8 @@ export default function CheckoutPage() {
         )}
       </Section>
 
+      </div>
+      <div className="min-w-0 md:sticky md:top-20 md:self-start md:rounded-2xl md:border md:border-[var(--mzaya-border)]">
       {/* ── Totals ───────────────────────────────────────────────────────── */}
       <Section>
         <Line label="Subtotal" value={<Money usd={subtotal} />} />
@@ -570,31 +578,33 @@ export default function CheckoutPage() {
         )}
         <div className="mt-2 flex items-center justify-between border-t pt-3" style={{ borderColor: T.line }}>
           <span className="text-[17px] font-extrabold">Total</span>
-          <span className="text-[17px] font-extrabold">{quoteLoading && !quote ? 'Calculating' : <Money usd={total} />}</span>
+          <span className="text-[17px] font-extrabold">{quoteLoading ? 'Calculating' : quoteReady ? <Money usd={total} /> : 'Unavailable'}</span>
         </div>
         {quoteError && (
           <p className="mt-2 text-[12px]" style={{ color: T.amber }}>
-            We couldn&apos;t fetch the live delivery fee. You&apos;ll see the final amount before you pay.
+            We couldn&apos;t fetch the live delivery fee. Retry the quote before placing an order.
           </p>
         )}
         <p className="mt-3 text-[12px]" style={{ color: T.ink3 }}>
           You choose how to pay on the next step: EcoCash, OneMoney, InnBucks or card.
         </p>
       </Section>
+      </div>
+      </div>
 
       {/* ── Place order ──────────────────────────────────────────────────── */}
-      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md bg-white px-4 pt-3"
+      <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[960px] bg-white px-4 pt-3 md:px-8"
         style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))', boxShadow: '0 -8px 24px rgba(0,0,0,0.06)' }}>
         {error && (
           <p role="alert" className="mb-2 rounded-xl px-3 py-2 text-[13px] font-semibold" style={{ background: '#FDECEA', color: T.red }}>
             {error}
           </p>
         )}
-        <button type="button" onClick={handleSubmit} disabled={loading}
+        <button type="button" onClick={handleSubmit} disabled={loading || !quoteReady || DEMO_PREVIEW}
           className="flex h-14 w-full items-center justify-between rounded-full px-6 text-[16px] font-bold text-white disabled:opacity-70 active:scale-[0.99] transition-transform"
           style={{ background: T.green }}>
-          <span>{loading ? 'Placing your order' : scheduleMode === 'later' ? 'Schedule order' : 'Place order'}</span>
-          <Money usd={quote ? total : subtotal} />
+          <span>{DEMO_PREVIEW ? 'Demo preview only' : loading ? 'Placing your order' : !quoteReady ? 'Waiting for delivery quote' : scheduleMode === 'later' ? 'Schedule order' : 'Place order'}</span>
+          {quoteReady && <Money usd={total} inverse />}
         </button>
       </div>
     </main>
@@ -618,7 +628,7 @@ function Field({ label, required, invalid, children }) {
       <span className="mb-1 block text-[13px] font-semibold" style={{ color: invalid ? T.red : T.ink2 }}>
         {label}{required && <span style={{ color: T.red }}> *</span>}
       </span>
-      <span className="block rounded-xl border bg-white transition-colors focus-within:border-[#00A651]"
+      <span className="block rounded-xl border bg-white transition-colors focus-within:border-[#136B57]"
         style={{ borderColor: invalid ? T.red : T.line }}>
         {children}
       </span>
